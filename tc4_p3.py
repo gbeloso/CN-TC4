@@ -248,17 +248,41 @@ if __name__ == "__main__":
   
 ## Questão E
     print("Questão E")
-    A_amp = np.hypot(a1, a2)           # amplitude da Questao 1(c)
-    t_env = T0 + (b0 + np.log((a0 + A_amp) / L)) / lam
-    print(f"a0 + A = {a0 + A_amp:.6f}")
-    print(f"t_env = {t_env:.4f}")
-    print(f"ultima raiz = {max(raizes):.4f}")
-    print(f"t_env <= 400? {t_env <= 400}")
+    
+    A_amp = np.hypot(a1, a2)  # Amplitude da componente sazonal
 
-    # conferencia numerica da cota
+    # Desigualdade solicitada no enunciado
+    print("Envoltória superior:")
+    print("y_hat(t) <= (a0 + A) * exp(b0 + b1*(t - t0))")
+
+    print("\nDemonstração da cota:")
+    print(f"A = sqrt(a1² + a2²) = {A_amp:.6f}")
+    print(f"a0 + A = {a0 + A_amp:.6f}")
+
+    print("\nPortanto:")
+    print(f"y_hat(t) <= {a0 + A_amp:.6f} * "
+          f"exp({b0:.6f} + ({b1:.6f})*(t - {T0}))")
+
+    t_env = T0 + (b0 + np.log((a0 + A_amp) / L)) / lam
+
+    print("\nIsolando t na desigualdade:")
+    print(f"t_env = {T0} + [ {b0:.6f} + "
+          f"ln({(a0 + A_amp):.6f}/{L}) ] / {lam:.6f}")
+
+    print(f"\nt_env = {t_env:.4f} semanas")
+    print(f"Última raiz de g(t) = {max(raizes):.4f} semanas")
+
+    print("Última raiz < t_env?",
+          max(raizes) < t_env)
+
+    # Verificação numérica da desigualdade
     tt_chk = np.linspace(T0, 400, 5000)
     cota = (a0 + A_amp) * env(tt_chk)
-    print("y_hat <= cota em todo o intervalo?", bool(np.all(y_hat(tt_chk) <= cota + 1e-12)))
+
+    print("\nVerificação numérica:")
+    print("y_hat(t) <= cota em todo o intervalo?",
+          bool(np.all(y_hat(tt_chk) <= cota + 1e-12)))
+
     print("----------------------------------------------------------------------------")
 
 ## Questão F

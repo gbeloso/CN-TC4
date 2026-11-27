@@ -170,8 +170,7 @@ if __name__ == "__main__":
     X2 = np.column_stack([np.ones_like(t2), t2 - T0])
 
     b = gauss_pivoteamento(X2.T @ X2, X2.T @ z)
-    b_np = np.linalg.lstsq(X2, z, rcond=None)[0]
-    
+
     b0, b1 = b
     lam = -b1
     meia_vida = np.log(2) / lam
@@ -179,6 +178,7 @@ if __name__ == "__main__":
     print(f"b1 = {b1:.6f}")
     print(f"lambda = {lam:.6f} por semana")
     print(f"meia-vida = {meia_vida:.2f} semanas")
+    
     print("bo muito diferente de 0 significa um salto imediato em t0, ou que o ajuste está errado perto de 0")
     print("----------------------------------------------------------------------------")
 
@@ -294,19 +294,56 @@ if __name__ == "__main__":
 
 ## A
     print("Questão A")
-        # Questao 3 (a) - ajuste da reta do logit
-    ph = k / n
-    ok = (ph > 0) & (ph < 1)                    # exclui p = 0 ou 1 (logit infinito)
-    print(f"pontos usados: {ok.sum()} de {len(ph)}")
+    # Questão 3A - ajuste linearizado do modelo logístico
 
-    w = np.log(ph[ok] / (1 - ph[ok]))
-    Xl = np.column_stack([np.ones(ok.sum()), tg[ok]])   # w = (-r*t50) + r*t
+    # Correção da proporção para evitar logit infinito
+    ph = (k + 0.5) / (n + 1)
+
+    print(f"Quantidade de amostras utilizadas: {len(ph)}")
+
+    # Transformação logit
+    w = np.log(ph / (1 - ph))
+
+    # Matriz do ajuste linearizado
+    Xl = np.column_stack([np.ones_like(tg), tg])
+
+    # Equações normais e eliminação de Gauss
     cl = gauss_pivoteamento(Xl.T @ Xl, Xl.T @ w)
+
+    # Parâmetros da logística
     r_ = cl[1]
     t50 = -cl[0] / r_
+
+    # Tempo para atingir 95%
     t95_lin = t50 + np.log(19) / r_
-    print(f"r = {r_:.6f} por semana | t50 = {t50:.2f} | t95 = {t95_lin:.2f}")
-    print("Maior diferença p/ numpy:", np.max(np.abs(cl - np.linalg.lstsq(Xl, w, rcond=None)[0])))
+
+    print(f"r = {r_:.6f} por semana")
+    print(f"t50 = {t50:.2f} semanas")
+    print(f"t95 = {t95_lin:.2f} semanas")
+    
+    c0, c1 = cl
+
+    print(f"Equação ajustada: logit(p) = {c0:.6f} + ({c1:.6f}) * t")
+    print(f"Coeficiente angular (r): {c1:.6f}")
+    print(f"Coeficiente linear (c0): {c0:.6f}")
+    
+        # Gráfico da transformação logit e da reta ajustada
+    plt.figure(figsize=(9, 5))
+
+    plt.scatter(tg, w, label="Dados transformados (logit)", color="blue")
+
+    t_linha = np.linspace(min(tg), max(tg), 200)
+    w_linha = c0 + c1 * t_linha
+
+    plt.plot(t_linha, w_linha, label="Reta ajustada", color="red")
+
+    plt.xlabel("Semana")
+    plt.ylabel("logit(p)")
+    plt.title("Linearização do modelo logístico (3a)")
+    plt.legend()
+    plt.grid(True)
+    plt.show()
+
     print("----------------------------------------------------------------------------")
 
 ## B:

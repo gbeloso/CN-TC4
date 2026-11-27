@@ -457,7 +457,24 @@ if __name__ == "__main__":
     
     print("É sensível ao limiar apenas quando fica abaixo de 5")
     print("----------------------------------------------------------------------------")
-    
+
+## B:
+    print("Questão B")
+    print("O gene chega a 95% antes.")
+    print ("Em ambos os casos, artigo e atividade, o processo é governado pela velocidade de substituição genética.")
+    print("No artigo, combinar SIT e replacement quase não altera o tempo total em relação ao replacement sozinho")
+    print("Na atividade, a defasagem já acontece na semana 52, atingindo os 95% na semana 125. A redução definitiva só acontece, ")
+    print(" estando abaixo de L, na semana 177")
+    print("----------------------------------------------------------------------------")
+
+## C:
+    print("Questão C")
+    print("Tudo após a semana 156 é extrapolação, sendo elas a última raíz g(t), supressão abaixo de L para sempre e tevn ")
+    print ("(utiliado para mostrar que não haverá mais raízes). O modelo não interpreta se terá alterações biológicas ou climáticas, ")
+    print("que podem alterar a dinâmica populacional.")
+    print("O artigo usado de referência utiliza 17 EDOs que representam as interações e processos responsáveis por essa dinâmica")
+    print("----------------------------------------------------------------------------")
+
 # Questão bônus
     print("Questão bônus")
     rr = r;_

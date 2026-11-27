@@ -163,16 +163,14 @@ def _(n_simpson_rule_array):
 def _(n_simpson_rule_array):
     x_6 = [9, 10, 11, 12, 13, 14, 15, 16]
     y_6 = [75.3, 77, 83.2, 84.8, 86.5, 86.4, 81.1, 78.6]
-    n_6 = len(y_6)-1
-    simpson_int = n_simpson_rule_array(x_6[0], x_6[-2], n_6-1, y_6[0:-1])
-    h_5_t = (x_6[-1]-x_6[-2])/1
-    trap_int = (h_5_t/2)*(y_6[-2] + y_6[-1])
-    int_total = simpson_int + trap_int
-    print(rf'6) O prblema passa 7 intervalos de integracao que nao seria possivel calcular utilizando a regra de simpson, dado que, ela')
-    print(rf'precisa de um numero par de intervalos, assim, podemos utilizar a regra para calcular as primeiras 7 horas (6 intervalos).')
-    print(rf'O restante do problema sera calculado por regra do trapezio.')
-    print(rf'Integracao por regra  de simpson: {simpson_int}. Integracao por regra do trapezio: {trap_int}. Integracao total: {int_total}.')
-    print(rf'Assim Tav = {(1/(x_6[-1] - x_6[0])) * int_total:.2f} graus fahrenheit.')
+    h = x_6[1] - x_6[0]
+    integral_13 = n_simpson_rule_array(x_6[0], x_6[4], 4, y_6[:5])
+    integral_38 = (3 * h / 8) * (y_6[4] + 3*y_6[5] + 3*y_6[6] + y_6[7])
+    integral_total = integral_13 + integral_38
+    media = integral_total / (x_6[-1] - x_6[0])
+    print(f"6) Simpson 1/3 das 9h às 13h: {integral_13:.6f} °F·h.")
+    print(f"   Simpson 3/8 das 13h às 16h: {integral_38:.6f} °F·h.")
+    print(f"   Temperatura média: {media:.6f} °F.")
     return
 
 

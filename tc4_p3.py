@@ -322,7 +322,10 @@ if __name__ == "__main__":
 
     for semana, ni, ki, pi in zip(tg, n, k, ph):
         print(f"{semana:6.0f} | {ni:3.0f} | {ki:3.0f} | {pi:.4f}")
-
+    
+    print("Se fosse a proporção não fosse corrigida para sempre entre 0 e 1, teria problema em dois pontos: k = 0 e k = n")
+    print("Se k fosse = igual a 0, então não teria nenhum gene nos ovos e tenderia a -inifito")
+    print("Se k fosse igual a n, então considerariamos que todos os ovos tivessem o genes e tenderia ao +infinito")
     print("----------------------------------------------------------------------------")
         
 ## C:

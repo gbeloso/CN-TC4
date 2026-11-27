@@ -294,151 +294,108 @@ if __name__ == "__main__":
 
 ## A
     print("Questão A")
-    # Questão 3A - ajuste linearizado do modelo logístico
-
-    # Correção da proporção para evitar logit infinito
-    ph = (k + 0.5) / (n + 1)
-
-    print(f"Quantidade de amostras utilizadas: {len(ph)}")
-
-    # Transformação logit
-    w = np.log(ph / (1 - ph))
-
-    # Matriz do ajuste linearizado
-    Xl = np.column_stack([np.ones_like(tg), tg])
-
-    # Equações normais e eliminação de Gauss
-    cl = gauss_pivoteamento(Xl.T @ Xl, Xl.T @ w)
-
-    # Parâmetros da logística
-    r_ = cl[1]
-    t50 = -cl[0] / r_
-
-    # Tempo para atingir 95%
-    t95_lin = t50 + np.log(19) / r_
-
-    print(f"r = {r_:.6f} por semana")
-    print(f"t50 = {t50:.2f} semanas")
-    print(f"t95 = {t95_lin:.2f} semanas")
     
-    c0, c1 = cl
+    print("Modelo logístico:")
+    print("p(t) = 1 / (1 + exp(-r * (t - t50)))")
 
-    print(f"Equação ajustada: logit(p) = {c0:.6f} + ({c1:.6f}) * t")
-    print(f"Coeficiente angular (r): {c1:.6f}")
-    print(f"Coeficiente linear (c0): {c0:.6f}")
-    
-        # Gráfico da transformação logit e da reta ajustada
-    plt.figure(figsize=(9, 5))
+    print("\nAplicando a transformação logit:")
+    print("ln(p / (1 - p)) = r * (t - t50)")
 
-    plt.scatter(tg, w, label="Dados transformados (logit)", color="blue")
+    print("\nDesenvolvendo:")
+    print("ln(p / (1 - p)) = r*t - r*t50")
 
-    t_linha = np.linspace(min(tg), max(tg), 200)
-    w_linha = c0 + c1 * t_linha
+    print("\nComparando com a equação da reta:")
+    print("c0 = -r*t50")
+    print("c1 = r")
 
-    plt.plot(t_linha, w_linha, label="Reta ajustada", color="red")
-
-    plt.xlabel("Semana")
-    plt.ylabel("logit(p)")
-    plt.title("Linearização do modelo logístico (3a)")
-    plt.legend()
-    plt.grid(True)
-    plt.show()
+    print("\nPortanto:")
+    print("ln(p / (1 - p)) = c0 + c1*t")
 
     print("----------------------------------------------------------------------------")
 
 ## B:
     print("Questão B")
-    print("amostras geneticas: semanas", tg.min(), "a", tg.max(), "| antes de t0:", int(np.sum(tg < T0)))
+    ph = (k + 0.5) / (n + 1)
 
-    Xg = np.column_stack([np.ones_like(tg), tg - T0])
-    c = np.zeros(2)
-    for it in range(1, 51):
-        p = 1 / (1 + np.exp(-(Xg @ c)))
-        grad = Xg.T @ (k - n * p)
-        H = Xg.T @ ((n * p * (1 - p))[:, None] * Xg)
-        delta = gauss_pivoteamento(H, grad)
-        c = c + delta
-        if np.max(np.abs(delta)) < 1e-10:
-            break
-    c0, c1 = c
-    print(f"IRLS: {it} iteracoes | c0 = {c0:.6f}, c1 = {c1:.6f}")
+    print(f"Total de amostras: {len(ph)}")
+    print("\nSemana | n | k | Proporção corrigida")
 
-    # tempo para 95%
-    t95 = T0 + (np.log(19) - c0) / c1
-    print(f"t95 = {t95:.2f}")
+    for semana, ni, ki, pi in zip(tg, n, k, ph):
+        print(f"{semana:6.0f} | {ni:3.0f} | {ki:3.0f} | {pi:.4f}")
 
-    # qualidade do ajuste e incerteza
-    p_hat = 1 / (1 + np.exp(-(Xg @ c)))
-    cov = np.linalg.inv(Xg.T @ ((n * p_hat * (1 - p_hat))[:, None] * Xg))
-    print("erro-padrao de c0, c1:", np.sqrt(np.diag(cov)))
-    print("fracao prevista em t = 156:", 1 / (1 + np.exp(-(c0 + c1 * (156 - T0)))))
-
-    # grafico de conferencia
-    tf2 = np.linspace(T0, max(t95, tg.max()) + 20, 500)
-    plt.figure(figsize=(8, 4))
-    plt.plot(tg, k / n, "o", label="dados")
-    plt.plot(tf2, 1 / (1 + np.exp(-(c0 + c1 * (tf2 - T0)))), "-", label="logistica")
-    plt.axhline(0.95, ls=":", c="gray")
-    plt.xlabel("semana"); plt.ylabel("fração com o gene"); plt.legend()
-    plt.title("3(B)")
-    plt.tight_layout(); plt.show()
     print("----------------------------------------------------------------------------")
-
+        
 ## C:
     print("Questão C")
-    # Questao 3 (c): incerteza de lambda e propagacao para a raiz "para sempre"
-    m2 = len(t2)
-    res2 = z - X2 @ b
-    sigma2 = np.sqrt(np.sum(res2**2) / (m2 - 2))
-    cov_b = sigma2**2 * np.linalg.inv(X2.T @ X2)
-    ep_b0, ep_b1 = np.sqrt(np.diag(cov_b))
-    print(f"b0 = {b0:.4f} +- {ep_b0:.4f} | lambda = {lam:.5f} +- {ep_b1:.5f}")
+    ph = (k + 0.5) / (n + 1)
 
-    # refaz a ultima raiz (L = 5) com lambda no extremo inferior e superior
-    def ultima_raiz(b0_, b1_, Lv=5.0):
-        yh = lambda x: s_hat(x) * np.exp(b0_ + b1_ * (x - T0)) - Lv
-        dyh = lambda x: np.exp(b0_ + b1_ * (x - T0)) * (s_der(x) + b1_ * s_hat(x))
-        sem = np.arange(T0, 700)
-        gs_ = yh(sem.astype(float))
-        idx_ = np.where(gs_[:-1] * gs_[1:] < 0)[0]
-        if len(idx_) == 0:
-            return None
-        r, _, _ = newton(yh, dyh, sem[idx_[-1]] + 0.5)
-        return r
+    w = np.log(ph / (1 - ph))
 
-    for rotulo, b1_ in (("lambda - 2ep", b1 + 2 * ep_b1),
-                        ("lambda      ", b1),
-                        ("lambda + 2ep", b1 - 2 * ep_b1)):
-        print(f"{rotulo}: ultima raiz = {ultima_raiz(b0, b1_)}")
+    # Ajuste da reta: w = c0 + c1*t
+    Xl = np.column_stack([np.ones_like(tg), tg])
+    cl = gauss_pivoteamento(Xl.T @ Xl, Xl.T @ w)
 
-    # ajuste vs dados em t0..156 (validacao do modelo)
-    print("RMS de IMO - y_hat em t0..156:", np.sqrt(np.mean((y2 - y_hat(t2))**2)))
+    c0, c1 = cl
+
+    # Recuperação dos parâmetros do modelo logístico
+    r = c1
+    t50 = -c0 / c1
+
+    print(f"Equação ajustada: logit(p) = {c0:.6f} + {c1:.6f}t")
+    print(f"Taxa de crescimento (r): {r:.6f} por semana")
+    print(f"Semana em que p = 50% (t50): {t50:.2f}")
+
+    # Comparação com o ajuste por mínimos quadrados do NumPy
+    cl_numpy = np.linalg.lstsq(Xl, w, rcond=None)[0]
+    print("Diferença em relação ao NumPy:",
+        np.max(np.abs(cl - cl_numpy)))
+
+    # Curva logística ajustada
+    tf = np.linspace(min(tg), max(tg) + 10, 500)
+    p_logistica = 1 / (1 + np.exp(-r * (tf - t50)))
+
+    # Gráfico dos dados e do modelo ajustado
+    plt.figure(figsize=(8, 5))
+    plt.scatter(tg, ph, label="Proporções corrigidas", zorder=3)
+    plt.plot(tf, p_logistica, label="Modelo logístico ajustado")
+    plt.xlabel("Semana")
+    plt.ylabel("Fração de ovos com o gene")
+    plt.title("Ajuste do modelo logístico 3c")
+    plt.ylim(0, 1.05)
+    plt.grid(alpha=0.3)
+    plt.legend()
+    plt.tight_layout()
+    plt.show()
+    
     print("----------------------------------------------------------------------------")    
 
 ## D:
     print("Questão D")
-    # Questao 3 (d)
-    t95 = T0 + (np.log(19) - c0) / c1
+   # 1. Cálculo do instante em que p(t) = 0.95
+    t95 = t50 + np.log(19) / r
     semana95 = int(np.ceil(t95))
 
-    # conferencia: raiz de p(t) - 0.95 por Newton (p' = c1 p (1 - p))
-    pf  = lambda x: 1 / (1 + np.exp(-(c0 + c1 * (x - T0))))
-    fp  = lambda x: pf(x) - 0.95
-    dfp = lambda x: c1 * pf(x) * (1 - pf(x))
-    r95, nit, _ = newton(fp, dfp, t95 - 5)     # chute perto, para convergir
-    print(f"t95 (forma fechada) = {t95:.4f}  -> semana {semana95}")
-    print(f"t95 (Newton)        = {r95:.4f}  ({nit} iteracoes)")
+    print(f"t95 = {t95:.4f} semanas")
+    print(f"O gene atinge 95% na semana {semana95}")
 
-    # comparacao com a ultima raiz da Questao 2 (L = 5)
-    ult = max(raizes)
-    print(f"ultima raiz (Q2)    = {ult:.4f}  -> 'abaixo para sempre' na semana {int(np.floor(ult)) + 1}")
-    print(f"diferenca t95 - ultima raiz = {t95 - ult:+.2f} semanas")
-    print("Acontece primeiro:", "gene a 95%" if t95 < ult else "IMO abaixo de L para sempre")
+    # 2. Última raiz da Questão 2
+    ultima_raiz = max(raizes)
+    semana_permanente = int(np.floor(ultima_raiz)) + 1
 
-    # incerteza de t95 (metodo delta) e posicao em relacao aos dados
-    g_t = np.array([-1 / c1, -(np.log(19) - c0) / c1**2])   # d t95 / d(c0, c1)
-    ep_t95 = np.sqrt(g_t @ cov @ g_t)
-    print(f"t95 = {t95:.1f} +- {ep_t95:.1f} semanas | extrapolacao? {t95 > 156}")
+    print(f"Última raiz da Questão 2 = {ultima_raiz:.4f}")
+    print(f"IMO fica abaixo do limiar permanentemente a partir da semana {semana_permanente}")
+
+    # 3. Comparação dos dois acontecimentos
+    diferenca = t95 - ultima_raiz
+
+    print(f"Diferença entre os eventos: {diferenca:.2f} semanas")
+
+    if t95 < ultima_raiz:
+        print("O gene atinge 95% antes da supressão permanente do IMO.")
+    elif t95 > ultima_raiz:
+        print("A supressão permanente do IMO ocorre antes de o gene atingir 95%.")
+    else:
+        print("Os dois eventos ocorrem praticamente ao mesmo tempo.")
     print("----------------------------------------------------------------------------")
 
 
@@ -476,7 +433,7 @@ if __name__ == "__main__":
     
 # Questão bônus
     print("Questão bônus")
-    rr = r_
+    rr = r;_
     p_ex = lambda x: 1 / (1 + np.exp(-rr * (x - t50)))
     p0 = p_ex(T0)
     tf_ = T0 + 28
